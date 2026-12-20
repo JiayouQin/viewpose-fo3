@@ -1,0 +1,8 @@
+# PyFFI imports distutils; setuptools supplies it on recent Python releases.
+setuptools>=68,<81
+PyFFI==2.2.3
+numpy>=1.24
+scipy>=1.10
+Pillow>=10
+moderngl>=5.8
+glcontext>=2.5
