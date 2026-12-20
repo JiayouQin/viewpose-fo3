@@ -1,8 +1,5 @@
 """Bake the working timeline as a camera-space ViewPose clip."""
-from pathlib import Path
-import os
 import struct
-import tempfile
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -89,7 +86,7 @@ def _times(editor, clip):
     return sorted(keys.values())
 
 
-def bake(editor):
+def sample_editor(editor):
     """Use the same pose, arm IK and attachment evaluation as the viewport."""
     import attachment
     from multiselect import matrix
@@ -109,39 +106,4 @@ def bake(editor):
                               links=attachment.active(editor.links, t))
         view = np.linalg.solve(bones[b'Camera1st'], rig)
         frames[j] = view @ np.stack([bones[name] for name in clip.names])
-    return encode(clip.names, clip.parents, _events(editor, clip), times, frames, editor.dur[0])
-
-
-def export_dialog(editor):
-    from tkinter import filedialog, messagebox
-
-    if editor.renderer is None:
-        messagebox.showerror('Export VPC', 'Load a working 3D preview first.', parent=editor.root)
-        return
-    source = Path(editor.PROFILE['animation_path']).resolve()
-    target = filedialog.asksaveasfilename(
-        parent=editor.root, title='Export animation', initialfile=source.stem + '.vpc',
-        defaultextension='.vpc', filetypes=[('ViewPose clip', '*.vpc')])
-    if not target:
-        return
-    try:
-        path = Path(target).resolve()
-        if path.suffix.lower() != '.vpc':
-            raise ValueError('Choose a filename ending in .vpc.')
-        if path in (source, (editor.plugins / 'Source.vpc').resolve()):
-            raise ValueError('Choose a different filename to keep your source intact.')
-        if path.is_relative_to(editor.game_data.resolve()):
-            raise ValueError('Export outside the game Data folder before installing a clip.')
-        if not editor.save():
-            return
-        editor.status.config(text='Exporting animation…', fg=editor.mint)
-        editor.root.update_idletasks()
-        payload = bake(editor)
-        with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
-            staged = Path(tmp) / 'export.vpc'
-            staged.write_bytes(payload)
-            os.replace(staged, path)
-        editor.status.config(text=f'Exported {path.name}', fg=editor.mint)
-    except (OSError, ValueError, KeyError, np.linalg.LinAlgError) as error:
-        editor.status.config(text='Export failed', fg=editor.gold)
-        messagebox.showerror('Export VPC', str(error), parent=editor.root)
+    return np.asarray(times), frames, _events(editor, clip)

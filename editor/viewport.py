@@ -22,8 +22,9 @@ def spline(vs,clock):
  knots=np.r_[np.full(3,clock[0]),np.linspace(clock[0],clock[-1],n-2),np.full(3,clock[-1])]
  return BSpline(knots,vs,3)(clock)
 
-def sample_sequence(seq,skel,*,skeleton_only=False,samples=91):
- clock=np.linspace(seq.start_time,seq.stop_time,samples)
+def sample_sequence(seq,skel,*,skeleton_only=False,samples=91,times=None):
+ if times is None:times=np.linspace(0,1,samples)
+ clock=seq.start_time+np.asarray(times)*(seq.stop_time-seq.start_time)
  tracks={}
  for block in seq.controlled_blocks:
   if hasattr(block.interpolator,'translation'):

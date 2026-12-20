@@ -87,11 +87,18 @@ def import_kf(asset):
             continue
         matched = True
         interp = block.interpolator
-        if name in animated and isinstance(interp, N.NiBoolInterpolator) and interp.data:
-            for key in interp.data.data.keys:
+        if name in animated and isinstance(interp, N.NiBoolInterpolator):
+            keys = interp.data.data.keys if interp.data else ()
+            # Some KFs repeat a visibility flag on every frame.
+            index = animated.index(name)
+            last = bool(keys[0].value if keys else interp.bool_value)
+            events.append((0., index, last))
+            for key in keys:
                 t = (key.time - sequence.start_time) / duration
-                if 0 <= t <= 1:
-                    events.append((t, animated.index(name), bool(key.value)))
+                value = bool(key.value)
+                if 0 <= t <= 1 and value != last:
+                    events.append((t, index, value))
+                    last = value
     if not matched:
         raise ValueError('No first-person bones or weapon nodes match the KF.')
     local = np.linalg.inv(frames[b'Camera1st'])[:,None] @ np.stack([frames[n] for n in animated],axis=1)

@@ -77,7 +77,7 @@ def choose(args):
     buttons = tk.Frame(root, bg=bg)
     buttons.grid(row=7, columnspan=2, sticky='ew', pady=(18,0))
     button(buttons, 'Open files', open_files, True).pack(side='right')
-    label('Chinese Assault Rifle  ·  AK-74U reload sample', 8)
+    label('Samples', 8)
     samples = tk.Frame(root, bg=bg)
     samples.grid(row=9, columnspan=2, sticky='w')
     button(samples, 'Magazine swap', lambda: open_files(sample=True)).pack(side='left', padx=(0,9))
@@ -106,7 +106,7 @@ def prepare(args):
     if sample:
         if str(ROOT) not in sys.path:
             sys.path.insert(0, str(ROOT))
-        from sample.chinese import prepare_sample
+        from sample.chinese import prepare_sample, kf_template
         animation, mesh = prepare_sample(game, workspace, empty=args.sample_empty)
     else:
         if not args.animation or not args.mesh:
@@ -151,7 +151,7 @@ def prepare(args):
     root = next((p.parent for p in mesh.parents if p.name.lower() == 'meshes'), mesh.parent)
     PROFILE.clear()
     PROFILE.update(game=game, archive_only=sample, animation_path=animation, mesh_path=mesh,
-                   texture_root=root, weapon=weapon, mesh='__input__.nif',
+                   sample=sample, texture_root=root, weapon=weapon, mesh='__input__.nif',
                    label='Chinese Assault Rifle' if sample else mesh.stem[:23],
                    model_nodes={'Full rig':'', 'Model':'Weapon'}, extra_nodes=nodes,
                    visibility_parents=parents, visibility_nodes=list(nodes),
@@ -159,6 +159,10 @@ def prepare(args):
                    independent_model=True,
                    quick_nodes=['Left hand', 'Right hand', 'Model'] +
                                [n for n in ('Magazine', 'Bolt') if n in nodes])
+    if sample:
+        PROFILE['kf_template'] = kf_template(game)
+    elif animation.suffix.lower() == '.kf':
+        PROFILE['kf_template'] = animation
     # A failed import in the path dialog must not bind the next attempt to
     # the previous NIF, skeleton cache or list of editable nodes.
     for name in ('parts', 'viewport', 'freeze'):

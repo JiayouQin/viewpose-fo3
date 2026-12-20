@@ -1640,13 +1640,59 @@ def open_files():
  except OSError as error:
   messagebox.showerror('Cannot open files',str(error),parent=root)
 
+
+def export_kf():
+ from tkinter import filedialog
+ from tempfile import TemporaryDirectory
+ if renderer is None:
+  messagebox.showerror('Export KF','Load a 3D preview first.',parent=root)
+  return
+ template=PROFILE.get('kf_template')
+ types=[('Fallout 3 animation','*.kf *.KF')]
+ if template is None:
+  name=filedialog.askopenfilename(parent=root,filetypes=types,
+                                  title='Choose the matching first-person KF for its animation group and events')
+  if not name:return
+  template=Path(name).resolve()
+ if PROFILE['sample']:
+  target=filedialog.askdirectory(parent=root,title='Choose a new output folder for Data/Meshes')
+ else:
+  target=filedialog.asksaveasfilename(parent=root,title='Export Fallout 3 animation',filetypes=types,
+                                      defaultextension='.kf',initialfile=template.name,initialdir=plugins)
+ if not target:return
+ try:
+  from export_kf import bake
+  path=Path(target).resolve()
+  if path.is_relative_to(PROFILE['game']):
+   raise ValueError('Choose a destination outside the game folder.')
+  if not PROFILE['sample']:
+   if path.suffix.lower()!='.kf':raise ValueError('Choose a .kf file.')
+   if path==template:raise ValueError('Choose a different file to keep the original KF intact.')
+  if not save():return
+  status.config(text='Exporting KF…',fg=mint)
+  root.update_idletasks()
+  encoded=bake(sys.modules[__name__],template=template)
+  if PROFILE['sample']:
+   from sample.chinese import write_export
+   write_export(path,encoded,PROFILE['mesh_path'])
+   result=path.name+'/Data/Meshes'
+  else:
+   with TemporaryDirectory(dir=path.parent) as tmp:
+    staged=Path(tmp)/'output.kf'
+    staged.write_bytes(encoded)
+    os.replace(staged,path)
+   result=path.name
+  status.config(text='Exported '+result,fg=mint)
+ except Exception as error:
+  status.config(text='KF export failed',fg=gold)
+  messagebox.showerror('Export KF',str(error) or type(error).__name__,parent=root)
+
 top=frame(root,fill='x',padx=22,pady=16)
 label(top,'ViewPose',mint,19,side='left')
 if item_label:label(top,item_label,fg,13,side='left',padx=12)
 button(top,'Open files…',open_files)
-tools=frame(top,side='right');badge=label(tools,'',mint,11,side='left',padx=10);button(tools,'Undo',undo);button(tools,'Reset',reset);button(tools,'Save edits',save,True)
-from export_clip import export_dialog
-button(tools,'Export VPC…',lambda:export_dialog(sys.modules[__name__]))
+tools=frame(top,side='right');badge=label(tools,'',mint,11,side='left',padx=10);button(tools,'Undo',undo);button(tools,'Reset',reset);button(tools,'Save edits',save)
+button(tools,'Export KF…',export_kf,True)
 bar=frame(root,side='bottom',fill='x',padx=22,pady=12)
 status=label(bar,'Ready',mint,10,side='left')
 posebar=frame(bar,side='right')
