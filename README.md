@@ -46,6 +46,4 @@ Set `FALLOUT3_DIR` to omit `--game`. For loose textures, keep the original `Mesh
 
 **Save edits** stores a working copy under `~/Documents/ViewPose/Projects`. Open the same input pair to resume. Use `--work-dir PATH` to choose another location outside the game folder.
 
-Choose **Export KF…** to write a native Fallout 3 animation. A `.kf` input supplies the animation group and event keys. If you opened a standalone `.vpc`, select a matching first-person `.kf` when prompted.
-
-Export outside the game folder. To install a first-person replacement, keep the target filename and place the exported `.kf` in your mod's `Data/Meshes/Characters/_1stperson/` folder. If ViewPose creates a `Data` folder, keep its layout together. Weapons sharing the same animation slot will use the same replacement.
+Choose **Export KF…** to write a native Fallout 3 animation. A `.kf` input supplies the animation group and event keys. If you opened a standalone `.vpc`, select a matching first-person `.kf` when prompted. Choose an output location outside the game folder. The editor leaves the original files untouched.
