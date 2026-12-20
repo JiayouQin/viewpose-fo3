@@ -1,10 +1,8 @@
 # ViewPose for Fallout 3
 
-Open a first-person animation with a weapon mesh, scrub the motion and edit the hands, fingers and moving parts. Export the result as a ViewPose clip.
+Edit first-person animations against a weapon mesh. Scrub the timeline, pose the hands and moving parts, then play the result from the player's perspective.
 
-The **Chinese Assault Rifle** example pairs the original Fallout 3 rifle with two AK-74U reloads. The editor reads the rifle, hands, skeleton and textures from your own game archives. The two included `.vpc` files contain motion and visibility data.
-
-## Open the editor
+## Start ViewPose
 
 Use Python 3.11 or 3.12 with Tk and an OpenGL 3.3 driver. Run these commands from the project folder in a Python virtual environment.
 
@@ -13,36 +11,41 @@ python -m pip install -r requirements.txt
 python editor/studio.py
 ```
 
-1. Type or browse to the Fallout 3 folder containing `Data/Fallout - Meshes.bsa` and `Data/Fallout - Textures.bsa`.
-2. Choose **Magazine swap** (2.867 s) or **Empty reload** (3.000 s) to open the example. For your own files, type or browse to a weapon `.nif` and a first-person `.kf` or `.vpc`, then select **Open files**.
-3. Select **Play loop** or drag the timeline. Pick a hand, finger or weapon part, adjust its pose and select **+ Add key**. Use **Key all** to capture the whole pose.
-4. **Ctrl+S** saves edits under `~/Documents/ViewPose/Projects`. Reopen the same input pair to resume. **Export VPC…** writes a separate VPC3 animation. KF files are input only.
+## Open an animation
 
-## Manual paths
+Type paths into the three fields or use **Browse**.
 
-```sh
-python editor/studio.py --game "/path/to/Fallout 3" --mesh "/path/to/rifle.nif" --animation "/path/to/reload.kf"
-python editor/studio.py --game "/path/to/Fallout 3" --sample
-python editor/studio.py --game "/path/to/Fallout 3" --sample-empty
-```
+| Field | Select |
+| --- | --- |
+| Fallout 3 folder | The installation containing `Data/Fallout - Meshes.bsa` and `Data/Fallout - Textures.bsa` |
+| Weapon mesh | A `.nif` with a NiNode root |
+| Animation | A first-person `.kf` or a `.vpc` whose bones and weapon parts match the rig |
 
-Set `FALLOUT3_DIR` to omit `--game`. Use `--at-ms 850` to start at a specific frame, `--work-dir PATH` to move working copies outside the game or `--stage-only` to prepare the project without opening a window.
-
-The mesh needs a NiNode root. A KF must contain a first-person NiControllerSequence. A VPC needs matching node names on the weapon and skeleton. For custom textures, keep the original `Meshes/` and `Textures/` folder layout.
-
-## Optional in-game example
-
-The sample player targets the standard Chinese Assault Rifle (`0000080B`) in first person on Fallout 3 1.7.0.3 with FOSE. The editor works independently of FOSE.
-
-Build the 32-bit plugin with Bash and the MinGW-w64 i686 C and C++ compilers. Then stage the example outside the game.
+Select **Open files**. You can also pass all three paths on the command line.
 
 ```sh
-bash runtime/build.sh
-python sample/chinese.py --game "/path/to/Fallout 3" --stage out --plugin build/ViewPose.dll
+python editor/studio.py --game "/path/to/Fallout 3" --mesh "/path/to/weapon.nif" --animation "/path/to/animation.kf"
 ```
 
-Load the contents of `out/Data` as a separate mod with loose file support, launch through FOSE and reload the rifle with rounds remaining or with an empty magazine. The game controls sound and ammo timing. This build has not been tested in-game.
+Set `FALLOUT3_DIR` to omit `--game`. For loose textures, keep the original `Meshes/` and `Textures/` folders side by side.
 
-The staged mod includes local copies of the rifle mesh and first-person skeleton with extra animation nodes. Check for conflicts with other replacements for those files or `ViewPose.dll`. Disable the staged mod to remove the example.
+## Edit a pose
 
-To use edited clips, add `--clips PATH` and supply both `Reload.vpc` and `ReloadEmpty.vpc` with their original durations and node layouts. Use a fresh output folder for each revision. Replacing `--stage out` with `--install` writes directly to the game and refuses to overwrite differing files.
+1. Drag the timeline or step one frame at a time. Use **Orbit** to inspect contact from another angle and **First person** to check the player's view.
+2. Select a hand, finger or weapon part. Use **Raw XYZ** to move it or **Rotate** to change its orientation. Enable **Hand IK** to let the arm follow the hand.
+3. Select **+ Add key** to key the selection or **Key all** to capture the whole pose. Drag a timeline key to change its timing.
+4. Use **Play loop** to check the transition. Choose a **Slowdown** value for a closer look.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+C / Ctrl+V | Copy and paste a pose |
+| Ctrl+Z | Undo |
+| Ctrl+S | Save editable project changes |
+
+## Save and export
+
+**Save edits** stores a working copy under `~/Documents/ViewPose/Projects`. Open the same input pair to resume. Use `--work-dir PATH` to choose another location outside the game folder.
+
+Choose **Export KF…** to write a native Fallout 3 animation. A `.kf` input supplies the animation group and event keys. If you opened a standalone `.vpc`, select a matching first-person `.kf` when prompted.
+
+Export outside the game folder. To install a first-person replacement, keep the target filename and place the exported `.kf` in your mod's `Data/Meshes/Characters/_1stperson/` folder. If ViewPose creates a `Data` folder, keep its layout together. Weapons sharing the same animation slot will use the same replacement.
